@@ -95,8 +95,63 @@ body.menu-open{overflow:hidden}
 .account-note{font-size:11px;color:#a27a8d;line-height:1.8;margin:14px 0 0}
 .account-brand{font-size:14px;color:#c05287;margin-top:18px;font-weight:700}
 
+
+/* صفحه مستقل سبد خرید ماهدخت */
+body.cart-page-open{overflow:auto;padding-bottom:82px}
+body.cart-page-open>main,body.cart-page-open>.bottom-nav{display:none!important}
+.cart-page-view{display:none;min-height:100vh;background:#fffafb;color:#75445b;padding-bottom:24px}
+body.cart-page-open .cart-page-view{display:block}
+.cart-page-top{height:64px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #f3d9e5}
+.cart-page-top strong{font-size:19px;color:#963968}
+.cart-page-back{border:0;background:#fff0f6;color:#a33f70;border-radius:12px;padding:8px 13px;font-size:14px}
+.cart-page-banner{height:92px;background:#fbe5f0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-bottom:1px solid #f1d0df}
+.cart-page-banner:after{content:"🎀";position:absolute;left:18px;font-size:58px;opacity:.22;transform:rotate(-18deg)}
+.cart-page-banner h1{font-size:23px;margin:0;color:#75445b}
+.cart-page-content{max-width:760px;margin:0 auto;padding:34px 18px 42px;text-align:center;min-height:430px}
+.cart-empty-art{width:142px;height:142px;margin:8px auto 20px;display:block;color:#e8cbd9}
+.cart-page-content h2{font-size:25px;line-height:1.8;color:#633b50;margin:8px 0}
+.cart-page-content p{font-size:16px;line-height:2;color:#a17b8e;margin:8px 0 26px}
+.cart-return{border:0;border-radius:14px;background:#d94d91;color:#fff;padding:15px 28px;font-size:16px;font-weight:700;box-shadow:0 5px 14px #d94d9130}
+.cart-page-list{max-width:680px;margin:0 auto;text-align:right}
+.cart-page-summary{background:#fff0f6;border:1px solid #f0c9da;border-radius:18px;padding:17px;margin-top:22px;display:flex;justify-content:space-between;font-weight:700;color:#75445b}
+.cart-page-checkout{width:100%;margin-top:14px;border:0;border-radius:14px;background:#d94d91;color:#fff;padding:15px;font-weight:700}
+.cart-page-footer{background:#fbe5f0;padding:24px 20px;text-align:right;color:#75445b;margin-top:24px}
+.cart-page-footer strong{font-size:18px}
+.cart-page-footer p{font-size:13px;line-height:2;margin:14px 0 0;color:#956b80}
+@media(min-width:700px){.cart-page-content{padding-top:48px}}
+
 </style></head>
 <body>
+
+<section class="cart-page-view" id="cartPageView">
+  <div class="cart-page-top">
+    <button class="cart-page-back" onclick="closeCartPage()">‹ بازگشت</button>
+    <strong>☾ ماهدخت</strong>
+    <span style="width:76px"></span>
+  </div>
+  <div class="cart-page-banner"><h1>سبد خرید</h1></div>
+  <div class="cart-page-content" id="cartPageContent">
+    <svg class="cart-empty-art" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M18 22h17l13 86h79l17-60H44" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M65 66l39 39m0-39l-39 39" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="61" cy="132" r="9" stroke="currentColor" stroke-width="8"/>
+      <circle cx="119" cy="132" r="9" stroke="currentColor" stroke-width="8"/>
+    </svg>
+    <h2>سبد خرید شما در حال حاضر خالی است.</h2>
+    <p>سبد خرید شما خالی است.</p>
+    <button class="cart-return" onclick="closeCartPage()">بازگشت به فروشگاه</button>
+  </div>
+  <footer class="cart-page-footer">
+    <strong>درباره ما</strong>
+    <p>
+      خرازی ماهدخت، دنیایی از رنگ، ظرافت و ایده‌های دوست‌داشتنی برای سلیقه‌های خاص است. 💗<br>
+      ما تلاش می‌کنیم مجموعه‌ای متنوع از لوازم خرازی، اکسسوری و جزئیات زیبا را با دقت و سلیقه کنار هم جمع کنیم.<br>
+      باور داریم زیبایی در همین جزئیات کوچک شکل می‌گیرد؛ چیزهایی که می‌توانند ساده‌ترین لحظه‌ها را خاص‌تر کنند.<br>
+      ماهدخت همراه شماست تا ایده‌هایتان را با عشق به واقعیت تبدیل کنید. 🌷
+    </p>
+  </footer>
+</section>
+
 <main class="page">
 <header class="topbar">
 <div class="actions left"><button class="icon-btn" aria-label="جستجو" onclick="openModal('searchModal')">⌕</button><button class="icon-btn" aria-label="سبد خرید" onclick="openCart()">🛒</button></div>
@@ -302,7 +357,47 @@ function renderCart(){
  const sum=cartItems.reduce((s,x)=>s+(Number(x.price)||0)*(Number(x.qty)||0),0);
  total.textContent=toman(sum);checkout.disabled=false;
 }
-function showCartDetails(){renderCart();if(!cartItems.length)return;document.getElementById('cartItems').scrollTo({top:0,behavior:'smooth'})}
+
+function showCartDetails(){
+ closeCart();
+ renderCartPage();
+ document.body.classList.add('cart-page-open');
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function closeCartPage(){
+ document.body.classList.remove('cart-page-open');
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function renderCartPage(){
+ const area=document.getElementById('cartPageContent');
+ if(!cartItems.length){
+  area.innerHTML=`<svg class="cart-empty-art" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M18 22h17l13 86h79l17-60H44" stroke="currentColor" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M65 66l39 39m0-39l-39 39" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="61" cy="132" r="9" stroke="currentColor" stroke-width="8"/><circle cx="119" cy="132" r="9" stroke="currentColor" stroke-width="8"/></svg>
+  <h2>سبد خرید شما در حال حاضر خالی است.</h2><p>سبد خرید شما خالی است.</p><button class="cart-return" onclick="closeCartPage()">بازگشت به فروشگاه</button>`;
+  return;
+ }
+ area.innerHTML='<h2>محصولات انتخاب‌شده شما 💗</h2><div class="cart-page-list" id="cartPageList"></div><div class="cart-page-summary"><span>مبلغ کل:</span><span id="cartPageTotal"></span></div><button class="cart-page-checkout" onclick="checkoutCart()">ادامه و تسویه حساب</button><button class="cart-return" style="margin-top:14px" onclick="closeCartPage()">ادامه خرید</button>';
+ const list=document.getElementById('cartPageList');
+ cartItems.forEach(item=>{
+  const row=document.createElement('div');row.className='cart-line';
+  const img=document.createElement('img');img.src=item.image||'logo.png';img.alt=item.name;
+  const info=document.createElement('div');
+  const name=document.createElement('div');name.className='cart-line-name';name.textContent=item.name;
+  const price=document.createElement('div');price.className='cart-line-price';price.textContent=toman(item.price);
+  const qty=document.createElement('div');qty.className='cart-qty';
+  const minus=document.createElement('button');minus.textContent='−';minus.onclick=()=>{changeCartQty(item.id,-1);renderCartPage()};
+  const count=document.createElement('span');count.textContent='تعداد: '+item.qty.toLocaleString('fa-IR');
+  const plus=document.createElement('button');plus.textContent='+';plus.onclick=()=>{changeCartQty(item.id,1);renderCartPage()};
+  qty.append(minus,count,plus);info.append(name,price,qty);
+  const remove=document.createElement('button');remove.className='cart-remove';remove.textContent='×';remove.onclick=()=>{removeCartItem(item.id);renderCartPage()};
+  row.append(img,info,remove);list.appendChild(row);
+ });
+ const total=cartItems.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.qty||0),0);
+ document.getElementById('cartPageTotal').textContent=toman(total);
+}
+
 function checkoutCart(){
  if(!cartItems.length)return;
  showMessage('تسویه حساب','برای نهایی کردن سفارش، لطفاً از طریق راه ارتباطی فروشگاه با ماهدخت هماهنگ کن 💗');
