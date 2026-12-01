@@ -81,6 +81,20 @@ body.menu-open{overflow:hidden}
 .menu-row.secondary .menu-label{font-weight:600}
 @media(min-width:700px){.menu-drawer{width:390px}}
 
+
+/* پنجره ورود و ثبت‌نام ماهدخت */
+.account-modal{position:fixed;inset:0;z-index:30;background:rgba(55,28,43,.52);display:none;align-items:center;justify-content:center;padding:18px}
+.account-modal.open{display:flex}
+.account-card{width:min(100%,440px);background:#fffafb;border:1px solid #f0c9da;border-radius:26px;padding:24px 20px 20px;box-shadow:0 12px 40px #55233a30;text-align:center;position:relative;color:#75445b}
+.account-card h2{color:#c83f86;font-size:23px;margin:4px 0 8px}
+.account-subtitle{color:#98677e;font-size:14px;line-height:1.9;margin:0 0 22px}
+.account-phone-label{display:block;text-align:right;font-size:14px;font-weight:700;color:#874461;margin:0 2px 8px}
+.account-phone{width:100%;height:58px;border:1px solid #edbfd2;border-radius:15px;background:#fff;padding:0 15px;color:#75445b;font-size:17px;direction:ltr;text-align:left;outline:none}
+.account-phone:focus{border-color:#d45a96;box-shadow:0 0 0 3px #f7dce9}
+.account-submit{width:100%;border:0;border-radius:15px;background:#d94d91;color:white;font-weight:700;font-size:16px;padding:15px;margin-top:16px;box-shadow:0 5px 13px #d94d9133}
+.account-note{font-size:11px;color:#a27a8d;line-height:1.8;margin:14px 0 0}
+.account-brand{font-size:14px;color:#c05287;margin-top:18px;font-weight:700}
+
 </style></head>
 <body>
 <main class="page">
@@ -108,12 +122,26 @@ body.menu-open{overflow:hidden}
 <button class="service-card" onclick="showMessage('درباره ماهدخت','به دنیای صورتی و دوست‌داشتنی ماهدخت خوش آمدی 🌙')"><img src="service-about-maahdokht.png" alt="درباره ماهدخت"></button>
 </div></section></main>
 <nav class="bottom-nav" aria-label="منوی پایین">
-<button class="nav-btn" onclick="showMessage('حساب کاربری','بخش حساب کاربری ماهدخت به‌زودی فعال می‌شود 💗')"><span class="nav-emoji">👤</span><span class="nav-label">حساب کاربری</span></button>
+<button class="nav-btn" onclick="openAccount()"><span class="nav-emoji">👤</span><span class="nav-label">حساب کاربری</span></button>
 <button class="nav-btn" onclick="showMessage('علاقه‌مندی‌ها','هنوز محصولی به علاقه‌مندی‌ها اضافه نکردی 💕')"><span class="nav-emoji">💗</span><span class="nav-label">علاقه‌مندی‌ها</span></button>
 <button class="nav-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span class="nav-emoji">🏠</span><span class="nav-label">خانه</span></button>
 <button class="nav-btn" onclick="document.querySelector('.categories').scrollIntoView({behavior:'smooth'})"><span class="nav-emoji">🧸</span><span class="nav-label">دسته‌بندی‌ها</span></button>
 <button class="nav-btn" onclick="openModal('storeModal')"><span class="nav-emoji">💕</span><span class="nav-label">آدرس فروشگاه</span></button>
 </nav>
+
+<div class="account-modal" id="accountModal" onclick="if(event.target===this)closeAccount()">
+  <section class="account-card" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+    <button class="close" onclick="closeAccount()" aria-label="بستن">×</button>
+    <h2 id="accountTitle">ورود / ثبت‌نام</h2>
+    <p class="account-subtitle">به ماهدخت خوش اومدی 💗<br>برای ورود یا ساخت حساب، شماره همراهت رو وارد کن.</p>
+    <label class="account-phone-label" for="accountPhone">شماره همراه</label>
+    <input class="account-phone" id="accountPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="09xxxxxxxxx">
+    <button class="account-submit" onclick="submitAccount()">ادامه</button>
+    <p class="account-note">با ادامه، قوانین و شرایط استفاده از فروشگاه ماهدخت را می‌پذیری.</p>
+    <div class="account-brand">☾ ماهدخت | زیبایی در جزئیات</div>
+  </section>
+</div>
+
 <div class="modal" id="storeModal" onclick="if(event.target===this)closeModal(this.id)"><div class="modal-box"><button class="close" onclick="closeModal('storeModal')">×</button><h2>📍 آدرس فروشگاه ماهدخت</h2><p>کرج، بلوار امام خمینی، شاهین‌ویلا، بین هفتم شرقی و هشتم شرقی، پلاک ۲، طبقه دوم، واحد ۳۰۸</p><a class="store-map-link" href="https://nshn.ir/44_bvxwu2xfaXH" target="_blank" rel="noopener noreferrer">مشاهده موقعیت و مسیریابی در نشان ↗</a></div></div>
 <div class="modal" id="searchModal" onclick="if(event.target===this)closeModal(this.id)"><div class="modal-box"><button class="close" onclick="closeModal('searchModal')">×</button><h2>جستجو در ماهدخت</h2><input id="searchInput" class="search-input" placeholder="مثلاً پلاک، بدلیجات، خرازی..." oninput="searchCategories(this.value)"><div id="searchResults" class="search-results"></div></div></div>
 
@@ -164,6 +192,20 @@ const categoryData=[
 ];
 function openModal(id){document.getElementById(id).classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+
+function openAccount(){document.getElementById('accountModal').classList.add('open');}
+function closeAccount(){document.getElementById('accountModal').classList.remove('open');}
+function submitAccount(){
+ const field=document.getElementById('accountPhone');
+ const phone=field.value.replace(/\\D/g,'');
+ if(!/^09\\d{9}$/.test(phone)){
+  field.setCustomValidity('شماره همراه معتبر وارد کن');
+  field.reportValidity();field.setCustomValidity('');return;
+ }
+ closeAccount();
+ showMessage('ورود / ثبت‌نام','شماره همراه واردشده ثبت شد. برای ارسال کد تأیید و ورود واقعی، باید سامانه پیامکی و احراز هویت به سایت متصل شود 💗');
+}
 
 function openMenu(){
  const overlay=document.getElementById('menuOverlay'),drawer=document.getElementById('menuDrawer');
@@ -265,7 +307,7 @@ function checkoutCart(){
  if(!cartItems.length)return;
  showMessage('تسویه حساب','برای نهایی کردن سفارش، لطفاً از طریق راه ارتباطی فروشگاه با ماهدخت هماهنگ کن 💗');
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeMenu()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeMenu();closeAccount()}});
 renderCart();
 
 </script></body></html>
