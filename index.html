@@ -61,13 +61,33 @@ body.cart-open{overflow:hidden}
 .cart-action:disabled{opacity:.48;cursor:not-allowed}
 @media(min-width:700px){.cart-drawer{width:390px}}
 
+
+/* منوی کشویی ماهدخت */
+body.menu-open{overflow:hidden}
+.menu-overlay{position:fixed;inset:0;background:rgba(42,20,32,.48);z-index:44;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.menu-overlay.open{opacity:1;visibility:visible}
+.menu-drawer{position:fixed;z-index:45;top:0;bottom:0;right:0;width:min(78vw,430px);min-width:min(300px,88vw);background:#fffafb;box-shadow:-8px 0 30px #4a173326;transform:translateX(105%);transition:transform .28s ease;display:flex;flex-direction:column;color:#75445b}
+.menu-drawer.open{transform:translateX(0)}
+.menu-head{height:72px;flex:0 0 72px;background:#fbe5f0;border-bottom:1px solid #efbfd4;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#963968}
+.menu-head strong{font-size:21px;font-weight:700}
+.menu-close{border:0;background:transparent;color:#963968;font-size:27px;padding:5px}
+.menu-list{overflow-y:auto;flex:1;background:#fffafb}
+.menu-row{display:grid;grid-template-columns:52px 1fr;min-height:72px;border-bottom:1px solid #eadfe4;color:#75445b;text-decoration:none}
+.menu-row .menu-arrow{display:flex;align-items:center;justify-content:center;border-left:1px solid #eadfe4;color:#75445b;font-size:25px;font-weight:300}
+.menu-row .menu-label{display:flex;align-items:center;padding:12px 18px;text-align:right;font-size:16px;font-weight:700}
+.menu-row:active{background:#fff0f6}
+.menu-row.secondary{min-height:66px}
+.menu-row.secondary .menu-arrow{border-left:0}
+.menu-row.secondary .menu-label{font-weight:600}
+@media(min-width:700px){.menu-drawer{width:390px}}
+
 </style></head>
 <body>
 <main class="page">
 <header class="topbar">
 <div class="actions left"><button class="icon-btn" aria-label="جستجو" onclick="openModal('searchModal')">⌕</button><button class="icon-btn" aria-label="سبد خرید" onclick="openCart()">🛒</button></div>
 <div class="brand">☾ ماهدخت</div>
-<div class="actions right"><button class="icon-btn" aria-label="منو" onclick="openModal('menuModal')">☰</button></div>
+<div class="actions right"><button class="icon-btn" aria-label="منو" onclick="openMenu()">☰</button></div>
 </header>
 <p class="tagline">سفارش آنلاین و حضوری • پرداخت از سایت و دایرکت</p>
 <img class="hero" src="hero.png" alt="بنر اصلی ماهدخت">
@@ -115,7 +135,23 @@ body.cart-open{overflow:hidden}
   </div>
 </aside>
 
-<div class="modal" id="menuModal" onclick="if(event.target===this)closeModal(this.id)"><div class="modal-box"><button class="close" onclick="closeModal('menuModal')">×</button><h2>منوی ماهدخت</h2><p><a href="#" onclick="closeModal('menuModal');window.scrollTo({top:0,behavior:'smooth'});return false">خانه</a></p><p><a href="#categories" onclick="closeModal('menuModal');return false">دسته‌بندی‌ها</a></p><p><a href="#services" onclick="closeModal('menuModal');return false">خدمات ماهدخت</a></p><p><a href="#shipping" onclick="closeModal('menuModal');return false">ارسال</a></p></div></div>
+
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()" aria-hidden="true"></div>
+<aside class="menu-drawer" id="menuDrawer" aria-label="منوی ماهدخت" aria-hidden="true">
+  <div class="menu-head">
+    <strong>منوی ماهدخت</strong>
+    <button class="menu-close" onclick="closeMenu()" aria-label="بستن منو">× بستن</button>
+  </div>
+  <nav class="menu-list">
+    <a class="menu-row" href="#" onclick="selectMenuCategory('ربان');return false"><span class="menu-arrow">‹</span><span class="menu-label">ربان</span></a>
+    <a class="menu-row" href="#" onclick="selectMenuCategory('دکمه');return false"><span class="menu-arrow">‹</span><span class="menu-label">دکمه</span></a>
+    <a class="menu-row" href="#" onclick="selectMenuCategory('استیکر ناخن');return false"><span class="menu-arrow">‹</span><span class="menu-label">استیکر ناخن</span></a>
+    <a class="menu-row" href="#" onclick="selectMenuCategory('گردنبند ست');return false"><span class="menu-arrow">‹</span><span class="menu-label">گردنبند ست</span></a>
+    <a class="menu-row" href="#" onclick="selectMenuCategory('دستبند ست');return false"><span class="menu-arrow">‹</span><span class="menu-label">دستبند ست</span></a>
+    <a class="menu-row secondary" href="#" onclick="selectMenuAction('پیگیری سفارش');return false"><span class="menu-arrow"></span><span class="menu-label">پیگیری سفارش</span></a>
+    <a class="menu-row secondary" href="#" onclick="selectMenuAction('پیشنهادات ویژه');return false"><span class="menu-arrow"></span><span class="menu-label">پیشنهادات ویژه</span></a>
+  </nav>
+</aside>
 <div class="modal" id="messageModal" onclick="if(event.target===this)closeModal(this.id)"><div class="modal-box"><button class="close" onclick="closeModal('messageModal')">×</button><h2 id="messageTitle"></h2><p id="messageText"></p></div></div>
 <script>
 const categoryData=[
@@ -128,6 +164,29 @@ const categoryData=[
 ];
 function openModal(id){document.getElementById(id).classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+function openMenu(){
+ const overlay=document.getElementById('menuOverlay'),drawer=document.getElementById('menuDrawer');
+ overlay.classList.add('open');drawer.classList.add('open');
+ overlay.setAttribute('aria-hidden','false');drawer.setAttribute('aria-hidden','false');
+ document.body.classList.add('menu-open');
+}
+function closeMenu(){
+ const overlay=document.getElementById('menuOverlay'),drawer=document.getElementById('menuDrawer');
+ overlay.classList.remove('open');drawer.classList.remove('open');
+ overlay.setAttribute('aria-hidden','true');drawer.setAttribute('aria-hidden','true');
+ document.body.classList.remove('menu-open');
+}
+function selectMenuCategory(name){closeMenu();showCategory(name,'');}
+function selectMenuAction(name){
+ closeMenu();
+ if(name==='پیگیری سفارش'){
+  showMessage('پیگیری سفارش','برای پیگیری سفارش، لطفاً کد سفارش خود را از طریق راه ارتباطی فروشگاه ماهدخت ارسال کن 💗');
+ }else{
+  showMessage('پیشنهادات ویژه','پیشنهادات ویژه ماهدخت به‌زودی در این بخش نمایش داده می‌شود 💗');
+ }
+}
+
 function showMessage(title,message){document.getElementById('messageTitle').textContent=title;document.getElementById('messageText').textContent=message;openModal('messageModal')}
 function showCategory(title,image){
  showMessage(title,'بخش محصولات '+title+' به‌زودی در صفحه‌ی جداگانه باز می‌شود 💗');
@@ -206,7 +265,7 @@ function checkoutCart(){
  if(!cartItems.length)return;
  showMessage('تسویه حساب','برای نهایی کردن سفارش، لطفاً از طریق راه ارتباطی فروشگاه با ماهدخت هماهنگ کن 💗');
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCart()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeMenu()}});
 renderCart();
 
 </script></body></html>
