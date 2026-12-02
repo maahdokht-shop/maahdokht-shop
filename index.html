@@ -132,6 +132,23 @@ body.cart-page-open .cart-page-view{display:block}
 
 
 #messageText{white-space:pre-line;line-height:2.1;text-align:right}
+
+/* صفحه پیگیری سفارش ماهدخت */
+.tracking-panel{background:#fffafd;border:1px solid #efbfd4;border-radius:24px;padding:22px 18px;margin:22px auto;max-width:680px;box-shadow:0 8px 26px #d98caf24;color:#75445b}
+.tracking-panel h2{color:#c04482;text-align:center;font-size:21px;margin:0 0 16px}
+.tracking-intro{text-align:center;line-height:2;color:#8a6477;font-size:14px;margin:0 0 18px}
+.tracking-field{width:100%;height:56px;border:1px solid #edbfd2;border-radius:13px;background:#fff;padding:0 15px;font-size:17px;color:#75445b;direction:ltr;text-align:center;outline:none}
+.tracking-field:focus{border-color:#d94d91;box-shadow:0 0 0 3px #f8dce9}
+.tracking-submit{width:100%;border:0;border-radius:14px;background:#d94d91;color:white;font-size:16px;font-weight:700;padding:15px;margin-top:13px;box-shadow:0 5px 13px #d94d9130}
+.tracking-hint{font-size:12px;line-height:1.9;color:#9a7587;margin:10px 2px 0}
+.tracking-info-title{margin:28px 0 14px;padding:13px;border-radius:999px;background:#f8dce9;color:#963968;text-align:center;font-weight:700}
+.tracking-step{padding:14px 4px;border-bottom:1px solid #f1dce6;line-height:2;color:#80566b;font-size:14px}
+.tracking-step:last-of-type{border-bottom:0}
+.tracking-contact{margin-top:22px;background:#fff0f6;border:1px solid #efbfd4;border-radius:18px;padding:17px;text-align:center;line-height:2;color:#80566b}
+.tracking-contact strong{color:#b63878}
+.tracking-number{display:inline-block;direction:ltr;font-weight:700;color:#b63878;font-size:18px;margin:6px 0}
+.tracking-link{display:inline-block;margin-top:8px;padding:10px 17px;border-radius:12px;background:#fff;color:#b63878;border:1px solid #e8b6ce;text-decoration:none;font-weight:700}
+
 </style></head>
 <body>
 
@@ -266,6 +283,31 @@ body.cart-page-open .cart-page-view{display:block}
     <a class="menu-row secondary" href="#" onclick="selectMenuAction('پیشنهادات ویژه');return false"><span class="menu-arrow"></span><span class="menu-label">پیشنهادات ویژه</span></a>
   </nav>
 </aside>
+
+<div class="modal" id="trackingModal" onclick="if(event.target===this)closeModal(this.id)">
+  <section class="modal-box" style="width:min(680px,100%);max-height:88vh;overflow:auto;text-align:right">
+    <button class="close" onclick="closeModal('trackingModal')" aria-label="بستن">×</button>
+    <div class="tracking-panel">
+      <h2>پیگیری سفارش ماهدخت 💗</h2>
+      <p class="tracking-intro">برای مشاهده وضعیت مرسوله، کد رهگیری پستی خود را در کادر زیر وارد کنید.</p>
+      <input class="tracking-field" id="trackingCode" type="text" inputmode="numeric" placeholder="کد رهگیری پستی" maxlength="30" aria-label="کد رهگیری پستی">
+      <button class="tracking-submit" onclick="openPostTracking()">پیگیری مرسوله</button>
+      <p class="tracking-hint">پس از دریافت کد رهگیری از ماهدخت، آن را وارد کنید. با زدن دکمه، سامانه رسمی رهگیری شرکت پست باز می‌شود.</p>
+      <div class="tracking-info-title">مراحل آماده‌سازی و ارسال سفارش</div>
+      <div class="tracking-step">🛍️ <strong>ثبت سفارش:</strong> سفارش شما ثبت می‌شود و برای آماده‌سازی به بخش بسته‌بندی می‌رود.</div>
+      <div class="tracking-step">📦 <strong>بسته‌بندی:</strong> سفارش با دقت آماده و برای تحویل به شرکت پست هماهنگ می‌شود.</div>
+      <div class="tracking-step">🚚 <strong>تحویل به پست:</strong> پس از تحویل مرسوله به پست، کد رهگیری برای پیگیری در اختیار شما قرار می‌گیرد.</div>
+      <div class="tracking-step">📍 <strong>رهگیری مرسوله:</strong> با واردکردن کد رهگیری در سامانه پست، می‌توانید آخرین وضعیت مرسوله را مشاهده کنید.</div>
+      <div class="tracking-contact">
+        <strong>برای پرسش یا مشکل در پیگیری سفارش</strong><br>
+        از طریق روبیکا با پشتیبانی ماهدخت در ارتباط باشید.
+        <div class="tracking-number">09186279034</div><br>
+        <a class="tracking-link" href="https://tracking.post.ir/" target="_blank" rel="noopener noreferrer">سامانه رهگیری پست ↗</a>
+      </div>
+    </div>
+  </section>
+</div>
+
 <div class="modal" id="messageModal" onclick="if(event.target===this)closeModal(this.id)"><div class="modal-box"><button class="close" onclick="closeModal('messageModal')">×</button><h2 id="messageTitle"></h2><p id="messageText"></p></div></div>
 <script>
 const categoryData=[
@@ -309,10 +351,26 @@ function selectMenuCategory(name){closeMenu();showCategory(name,'');}
 function selectMenuAction(name){
  closeMenu();
  if(name==='پیگیری سفارش'){
-  showMessage('پیگیری سفارش','برای پیگیری سفارش، لطفاً کد سفارش خود را از طریق راه ارتباطی فروشگاه ماهدخت ارسال کن 💗');
+  openTrackingPage();
  }else{
   showMessage('پیشنهادات ویژه','پیشنهادات ویژه ماهدخت به‌زودی در این بخش نمایش داده می‌شود 💗');
  }
+}
+
+
+function openTrackingPage(){
+ closeMenu();
+ document.getElementById('trackingCode').value='';
+ openModal('trackingModal');
+}
+function openPostTracking(){
+ const code=document.getElementById('trackingCode').value.trim();
+ if(!code){
+  document.getElementById('trackingCode').focus();
+  alert('لطفاً کد رهگیری پستی را وارد کنید 💗');
+  return;
+ }
+ window.open('https://tracking.post.ir/','_blank','noopener');
 }
 
 function showMessage(title,message){document.getElementById('messageTitle').textContent=title;document.getElementById('messageText').textContent=message;openModal('messageModal')}
